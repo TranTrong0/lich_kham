@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  # --- PHP Web ---
+  web:
+    build: .
+    ports:
+      - "8080:80"
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      - db # Đợi database chạy trước
+    networks:
+      - app-network
+
+  # --- THÊM ĐOẠN NÀY ---
+    environment:
+      - DB_SERVER=db,1433
+      - DB_USER=sa
+      - DB_PASS=Password123@
+      - IS_DOCKER=true
+    # ---------------------
+
+  # --- SQL Server ---
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"                 # Bắt buộc phải có
+      MSSQL_SA_PASSWORD: "Password123@" # Mật khẩu phải MẠNH (Hoa, thường, số, ký tự đặc biệt)
+      MSSQL_PID: "Express"             # Dùng bản miễn phí
+    ports:
+      - "1433:1433"                    # Cổng mặc định của SQL Server
+    volumes:
+      - sql_data:/var/opt/mssql        # Lưu dữ liệu bền vững
+    networks:
+      - app-network
+
+volumes:
+  sql_data:
+
+networks:
+  app-network:
